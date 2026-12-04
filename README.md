@@ -136,6 +136,7 @@ Two sizes at one stop means two rows. Then check the **Float** tab and send the 
 | Float didn't update | Big sheets can be slow. | **Keg float → Refresh the float**. |
 | No **Keg float** menu | Not reloaded, or script not saved. | Reload; check Extensions → Apps Script. |
 | "Google hasn't verified this app" | Normal for your own script. | **Advanced → Go to … (unsafe)**, tick **Select all**, **Continue**. |
+| A size shows as a date (like 2026-01-02), or "more empties picked up than were out" | The spreadsheet turned a typed 1/2 or 1/6 into a date. | **Set up** makes the Size column plain text so it can't happen to new rows. Older rows are read back correctly; retype them as 1/2 if you want them to look right.  |
 
 Still stuck? Email **contact@hoagieworkforce.com** or call or text **(707) 502-2302**.
 

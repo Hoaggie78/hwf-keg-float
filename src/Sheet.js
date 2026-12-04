@@ -23,6 +23,7 @@ function setUp() {
   header_('Accounts', ACCOUNT_HEADERS, [220, 120, 130, 260, 240]);
   var m = header_('Moves', MOVE_HEADERS, [100, 220, 90, 140, 140, 140, 150, 180, 90, 200]);
   m.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(sheet_('Accounts').getRange('A2:A'), true).build());
+  m.getRange('C2:C').setNumberFormat('@'); // so a typed 1/2 stays a keg size, not a date
   m.getRange('C2:C').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(SIZES).setAllowInvalid(true).build());
   m.getRange('F2:G').setNumberFormat('$#,##0.00');
   sheet_('Float'); sheet_('Kegs');
@@ -97,6 +98,7 @@ function loadSampleData() {
   [['Accounts', SAMPLE_ACCOUNTS], ['Moves', SAMPLE_MOVES]].forEach(function (x) {
     var s = sheet_(x[0]);
     if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, s.getLastColumn()).clearContent();
+    if (x[0] === 'Moves') s.getRange('C2:C').setNumberFormat('@');
     s.getRange(2, 1, x[1].length, x[1][0].length).setValues(x[1]);
   });
   refresh();

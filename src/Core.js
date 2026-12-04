@@ -35,6 +35,12 @@ function daysBetween(a, b) {
 
 /** "1/2", "half", "50l", "sixtel" → the size names used in the sheet. */
 function normalizeSize(s) {
+  // Typing 1/2, 1/4 or 1/6 into a spreadsheet makes a date (Jan 2 in US settings, Feb 1 in UK ones). Read it back.
+  if (Object.prototype.toString.call(s) === '[object Date]') {
+    var m = s.getMonth() + 1, d = s.getDate();
+    var frac = m === 1 && [2, 4, 6].indexOf(d) >= 0 ? '1/' + d : d === 1 && [2, 4, 6].indexOf(m) >= 0 ? '1/' + m : '';
+    if (frac) return frac + ' bbl';
+  }
   var t = key(s).replace(/\s+/g, '');
   if (/^(1\/2|half|1\/2bbl|halfbarrel|15\.5|15\.5gal)$/.test(t)) return '1/2 bbl';
   if (/^(1\/4|quarter|pony|1\/4bbl|7\.75)$/.test(t)) return '1/4 bbl';

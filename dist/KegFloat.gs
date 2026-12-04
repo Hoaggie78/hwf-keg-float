@@ -42,6 +42,12 @@ function daysBetween(a, b) {
 
 /** "1/2", "half", "50l", "sixtel" → the size names used in the sheet. */
 function normalizeSize(s) {
+  // Typing 1/2, 1/4 or 1/6 into a spreadsheet makes a date (Jan 2 in US settings, Feb 1 in UK ones). Read it back.
+  if (Object.prototype.toString.call(s) === '[object Date]') {
+    var m = s.getMonth() + 1, d = s.getDate();
+    var frac = m === 1 && [2, 4, 6].indexOf(d) >= 0 ? '1/' + d : d === 1 && [2, 4, 6].indexOf(m) >= 0 ? '1/' + m : '';
+    if (frac) return frac + ' bbl';
+  }
   var t = key(s).replace(/\s+/g, '');
   if (/^(1\/2|half|1\/2bbl|halfbarrel|15\.5|15\.5gal)$/.test(t)) return '1/2 bbl';
   if (/^(1\/4|quarter|pony|1\/4bbl|7\.75)$/.test(t)) return '1/4 bbl';
@@ -172,6 +178,7 @@ function setUp() {
   header_('Accounts', ACCOUNT_HEADERS, [220, 120, 130, 260, 240]);
   var m = header_('Moves', MOVE_HEADERS, [100, 220, 90, 140, 140, 140, 150, 180, 90, 200]);
   m.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(sheet_('Accounts').getRange('A2:A'), true).build());
+  m.getRange('C2:C').setNumberFormat('@'); // so a typed 1/2 stays a keg size, not a date
   m.getRange('C2:C').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(SIZES).setAllowInvalid(true).build());
   m.getRange('F2:G').setNumberFormat('$#,##0.00');
   sheet_('Float'); sheet_('Kegs');
@@ -246,6 +253,7 @@ function loadSampleData() {
   [['Accounts', SAMPLE_ACCOUNTS], ['Moves', SAMPLE_MOVES]].forEach(function (x) {
     var s = sheet_(x[0]);
     if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, s.getLastColumn()).clearContent();
+    if (x[0] === 'Moves') s.getRange('C2:C').setNumberFormat('@');
     s.getRange(2, 1, x[1].length, x[1][0].length).setValues(x[1]);
   });
   refresh();

@@ -7,6 +7,11 @@ const run = () => C.computeFloat(S.SAMPLE_ACCOUNTS, S.SAMPLE_MOVES, '2026-12-03'
 
 test('sizes the ways drivers write them', () => {
   assert.equal(C.normalizeSize('1/2'), '1/2 bbl');
+  // the spreadsheet turned a typed size into a date: US settings (Jan 2, Jan 6) and UK ones (Feb 1, Apr 1)
+  assert.equal(C.normalizeSize(new Date(2026, 0, 2)), '1/2 bbl');
+  assert.equal(C.normalizeSize(new Date(2026, 0, 6)), '1/6 bbl');
+  assert.equal(C.normalizeSize(new Date(2026, 1, 1)), '1/2 bbl');
+  assert.equal(C.normalizeSize(new Date(2026, 3, 1)), '1/4 bbl');
   assert.equal(C.normalizeSize('Half barrel'), '1/2 bbl');
   assert.equal(C.normalizeSize('sixtel'), '1/6 bbl');
   assert.equal(C.normalizeSize('pony'), '1/4 bbl');
